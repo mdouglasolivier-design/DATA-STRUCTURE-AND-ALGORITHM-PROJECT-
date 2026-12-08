@@ -1,0 +1,9 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Debug moisture_cli", "type": "cppdbg", "request": "launch", "program": "${workspaceFolder}/moisture_cli",
+      "cwd": "${workspaceFolder}", "MIMode": "gdb", "preLaunchTask": "make all" },
+    { "name": "Debug converter_cli", "type": "cppdbg", "request": "launch", "program": "${workspaceFolder}/converter_cli",
+      "cwd": "${workspaceFolder}", "MIMode": "gdb", "preLaunchTask": "make all" }
+  ]
+}

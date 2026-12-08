@@ -1,0 +1,40 @@
+cc -std=c11 -Wall -Wextra -g -fsanitize=address,undefined -Icommon -o moisture_cli_asan task1_moisture/moisture_cli.c task1_moisture/ast.c -lm
+cc -std=c11 -Wall -Wextra -g -fsanitize=address,undefined -Icommon -o converter_cli_asan task2_converter/converter_cli.c task2_converter/expr.c task2_converter/stack.c -lm
+./moisture_cli_asan > /dev/null && echo "Task 1: no leaks / memory errors"
+Task 1: no leaks / memory errors
+./converter_cli_asan --selftest
+Infix                  Postfix        Prefix         Value     Status
+(A + B) * C - D / E    AB+C*DE/-      -*+ABC/DE      14        PASS
+A + B * C              ABC*+          +A*BC          7         PASS
+A - B - C              AB-C-          --ABC          5         PASS
+A ^ B ^ C              ABC^^          ^A^BC          512       PASS
+(A + B) * (C - D)      AB+CD-*        *+AB-CD        12        PASS
+-A + B                 A~B+           +~AB           6         PASS
+A * -B                 AB~*           *A~B           -6        PASS
+-A ^ B                 AB^~           ~^AB           -9        PASS
+A ^ -B                 AB~^           ^A~B           0.25      PASS
+12 + 3.5 * 2           12 3.5 2 * +   + 12 * 3.5 2   19        PASS
+((A))                  A              A              9         PASS
+8 4 2 * + 6 -          (postfix eval)                10        PASS
+5 1 2 + 4 * + 3 -      (postfix eval)                14        PASS
+2 3 ^                  (postfix eval)                8         PASS
+5 ~ 2 +                (postfix eval)                -3        PASS
+(A + B                 -> MISMATCHED PARENTHESES             PASS
+A + B)                 -> MISMATCHED PARENTHESES             PASS
+A + * B                -> SYNTAX ERROR                       PASS
+A B                    -> SYNTAX ERROR                       PASS
+A +                    -> SYNTAX ERROR                       PASS
+()                     -> SYNTAX ERROR                       PASS
+A $ B                  -> INVALID CHARACTER                  PASS
+(empty)                -> EMPTY                              PASS
+A / B                  -> DIVISION BY ZERO                   PASS
+8 / (4 - 4)            -> DIVISION BY ZERO                   PASS
+A + B                  -> UNBOUND VARIABLE                   PASS
+5 +                    -> STACK UNDERFLOW                    PASS
++                      -> STACK UNDERFLOW                    PASS
+5 5                    -> SYNTAX ERROR                       PASS
+5 0 /                  -> DIVISION BY ZERO                   PASS
+51 nested '('          -> STACK OVERFLOW                     PASS
+51 operands, postfix   -> STACK OVERFLOW                     PASS
+
+32 tests, 0 failed

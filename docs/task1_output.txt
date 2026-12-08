@@ -1,0 +1,80 @@
+=== (a) Build the binary expression tree ===
+Rule: (moisture < 35 || dry_soil == 1) && !soil_wet
+OP(&&)
+|-OP(||)
+| |-OP(<)
+| | |-COND(moisture)
+| | \-VAL(35)
+| \-OP(==)
+|   |-COND(dry_soil)
+|   \-VAL(1)
+\-OP(!)
+  \-COND(soil_wet)
+
+=== (b) Traversals ===
+  Pre-order : && || < moisture 35 == dry_soil 1 ! soil_wet
+  In-order  : ((moisture < 35) || (dry_soil == 1)) && !soil_wet
+  Post-order: moisture 35 < dry_soil 1 == || soil_wet ! &&
+
+=== (c) Evaluate: moisture=32, dry_soil=0, soil_wet=0 ===
+  Irrigation needed: TRUE (1)
+  --- Three-address code ---
+t1 = moisture(32) < 35
+t2 = dry_soil(0) == 1
+t3 = t1 || t2
+t4 = !soil_wet(0)
+t5 = t3 && t4
+RESULT t5
+  --- Stack VM program ---
+LOAD_COND moisture [32]
+PUSH_VAL 35
+CMP_LT
+LOAD_COND dry_soil [0]
+PUSH_VAL 1
+CMP_EQ
+OR_COND
+LOAD_COND soil_wet [0]
+NOT_COND
+AND_COND
+HALT
+  VM result: 1
+
+=== (d) Node count and height ===
+  Total nodes: 10
+  Height     : 4 levels (3 edges)
+
+=== (e) Invalid input handling ===
+Rule: "(moisture < 35"
+  ERROR: missing closing ')' for the '(' at position 1
+    (moisture < 35
+    ^ (position 1)
+Rule: "rain_level > 5"
+  ERROR: unrecognized condition name 'rain_level' (known: moisture, dry_soil, soil_wet)
+    rain_level > 5
+    ^ (position 1)
+Rule: "moisture < 35 &&"
+  ERROR: unexpected end of rule: an operand (number or condition name) is expected
+    moisture < 35 &&
+                    ^ (position 17)
+Rule: "moisture < 35 ) || dry_soil"
+  ERROR: unmatched ')' - there is no '(' to close
+    moisture < 35 ) || dry_soil
+                  ^ (position 15)
+Rule: "moisture = 35"
+  ERROR: '=' is not an operator here; use '==' to compare
+    moisture = 35
+             ^ (position 10)
+Rule: "moisture & dry_soil"
+  ERROR: incomplete operator '&' (did you mean '&&'?)
+    moisture & dry_soil
+             ^ (position 10)
+Rule: "moisture @ 5"
+  ERROR: unexpected '@' after a complete condition (missing && or || ?)
+    moisture @ 5
+             ^ (position 10)
+Rule: ""
+  ERROR: the rule is empty
+    
+    ^ (position 1)
+Rule: "(moisture < 35 || dry_soil == 1) && !soil_wet" with only moisture=32
+  ERROR: condition 'dry_soil' has no value (unbound)

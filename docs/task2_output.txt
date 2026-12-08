@@ -1,0 +1,111 @@
+=== (a) Array-based Stack ADT (capacity 50) ===
+initialize        -> isEmpty=1 isFull=0
+push(10)          -> top index=0
+push(20)          -> top index=1
+push(30)          -> top index=2
+peek              -> 30 (stack unchanged)
+pop               -> 30
+isEmpty=0 isFull=0
+pop on empty      -> ST_UNDERFLOW (rejected)
+after 50 pushes    -> isFull=1
+push on full      -> ST_OVERFLOW (rejected)
+
+=== (b)+(c) Infix -> Postfix and Prefix for (A + B) * C - D / E ===
+Infix  : (A + B) * C - D / E
+Stack trace (infix -> postfix):
+ 1. '(' -> push '('
+    Stack: [(]  Output: 
+ 2. 'A' -> operand: send to output
+    Stack: [(]  Output: A
+ 3. '+' -> push '+'
+    Stack: [(, +]  Output: A
+ 4. 'B' -> operand: send to output
+    Stack: [(, +]  Output: AB
+ 5. ')' -> pop '+' to output, discard '('
+    Stack: []  Output: AB+
+ 6. '*' -> push '*'
+    Stack: [*]  Output: AB+
+ 7. 'C' -> operand: send to output
+    Stack: [*]  Output: AB+C
+ 8. '-' -> pop '*' to output, push '-'
+    Stack: [-]  Output: AB+C*
+ 9. 'D' -> operand: send to output
+    Stack: [-]  Output: AB+C*D
+10. '/' -> push '/'
+    Stack: [-, /]  Output: AB+C*D
+11. 'E' -> operand: send to output
+    Stack: [-, /]  Output: AB+C*DE
+12. 'end' -> end of input: pop remaining operators to output
+    Stack: []  Output: AB+C*DE/-
+    (popped '/' '-')
+Postfix: AB+C*DE/-
+Stack trace (infix -> prefix):
+Reversed input (parentheses swapped): E/D-C*(B+A)
+ 1. 'E' -> operand: send to output
+    Stack: []  Output: E
+ 2. '/' -> push '/'
+    Stack: [/]  Output: E
+ 3. 'D' -> operand: send to output
+    Stack: [/]  Output: ED
+ 4. '-' -> pop '/' to output, push '-'
+    Stack: [-]  Output: ED/
+ 5. 'C' -> operand: send to output
+    Stack: [-]  Output: ED/C
+ 6. '*' -> push '*'
+    Stack: [-, *]  Output: ED/C
+ 7. '(' -> push '('
+    Stack: [-, *, (]  Output: ED/C
+ 8. 'B' -> operand: send to output
+    Stack: [-, *, (]  Output: ED/CB
+ 9. '+' -> push '+'
+    Stack: [-, *, (, +]  Output: ED/CB
+10. 'A' -> operand: send to output
+    Stack: [-, *, (, +]  Output: ED/CBA
+11. ')' -> pop '+' to output, discard '('
+    Stack: [-, *]  Output: ED/CBA+
+12. 'end' -> end of input: pop remaining operators to output
+    Stack: []  Output: ED/CBA+*-
+    (popped '*' '-')
+Reverse the output -> prefix: -*+ABC/DE
+Prefix : -*+ABC/DE
+
+=== (d) Evaluate postfix: 8 4 2 * + 6 - ===
+Postfix: 8 4 2 * + 6 -
+ 1. '8' -> push 8
+    Stack: [8]
+ 2. '4' -> push 4
+    Stack: [8, 4]
+ 3. '2' -> push 2
+    Stack: [8, 4, 2]
+ 4. '*' -> pop 2 and 4, compute 4 * 2 = 8, push
+    Stack: [8, 8]
+ 5. '+' -> pop 8 and 8, compute 8 + 8 = 16, push
+    Stack: [16]
+ 6. '6' -> push 6
+    Stack: [16, 6]
+ 7. '-' -> pop 6 and 16, compute 16 - 6 = 10, push
+    Stack: [10]
+Result : 10
+
+=== (e) Stack underflow, stack overflow, division by zero ===
+-- underflow (too few operands)
+Postfix: 5 +
+ 1. '5' -> push 5
+    Stack: [5]
+  [STACK UNDERFLOW] stack underflow: operator '+' needs 2 operands (not enough values on the stack)
+-- underflow (')' with nothing to match)
+Infix  : A + B)
+  [MISMATCHED PARENTHESES] mismatched parentheses: ')' at position 6 has no matching '(' (stack underflow)
+-- overflow (51 nested parentheses)
+  [STACK OVERFLOW] stack overflow: more than 50 items on the operator stack (expression too deeply nested)
+-- division by zero
+Postfix: 8 4 4 - /
+ 1. '8' -> push 8
+    Stack: [8]
+ 2. '4' -> push 4
+    Stack: [8, 4]
+ 3. '4' -> push 4
+    Stack: [8, 4, 4]
+ 4. '-' -> pop 4 and 4, compute 4 - 4 = 0, push
+    Stack: [8, 0]
+  [DIVISION BY ZERO] division by zero: 8 / 0

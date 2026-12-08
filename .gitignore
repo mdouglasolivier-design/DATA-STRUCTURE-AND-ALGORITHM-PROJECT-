@@ -1,0 +1,7 @@
+# Build outputs
+/moisture_cli
+/moisture_gui
+/converter_cli
+/converter_gui
+/moisture_cli_asan
+/converter_cli_asan
